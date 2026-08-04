@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>hi, it's me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Patrick+Hand&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4ecd8;
+    --paper-dark: #e9dfc4;
+    --ink: #2b2b3d;
+    --pencil: #55536b;
+    --tape: #f0e6a8cc;
+    --sticky-pink: #f3c9d4;
+    --sticky-blue: #c3dce8;
+    --sticky-yellow: #f6e6a3;
+    --sticky-green: #cfe1c4;
+    --marker-red: #c2564f;
+    --marker-blue: #3a5a8c;
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(0,0,0,0.03) 0, transparent 40%),
+      radial-gradient(circle at 80% 60%, rgba(0,0,0,0.03) 0, transparent 40%),
+      var(--paper);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: 'Patrick Hand', cursive;
+    font-size: 19px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* subtle paper grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, transparent 1px, transparent 2px);
+    z-index: 0;
+  }
+
+  .board {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    position: relative;
+    padding: 50px 20px 30px;
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-family: 'Caveat', cursive;
+    font-weight: 700;
+    font-size: clamp(3.2rem, 9vw, 6rem);
+    margin: 0;
+    color: var(--marker-blue);
+    transform: rotate(-2deg);
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.05);
+  }
+
+  .hero .sub {
+    font-family: 'Kalam', cursive;
+    font-size: 1.3rem;
+    color: var(--pencil);
+    margin-top: 6px;
+    transform: rotate(1deg);
+  }
+
+  .doodle-arrow {
+    width: 90px;
+    opacity: 0.6;
+    margin-top: 10px;
+  }
+
+  /* ---------- CORKBOARD GRID ---------- */
+  .corkboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 26px;
+    margin-top: 40px;
+    align-items: start;
+  }
+
+  .note {
+    position: relative;
+    padding: 22px 20px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+    font-family: 'Kalam', cursive;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .note:hover {
+    transform: translateY(-4px) rotate(0deg) !important;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  }
+
+  .note h2 {
+    margin: 0 0 10px;
+    font-family: 'Caveat', cursive;
+    font-size: 1.8rem;
+    color: var(--marker-red);
+  }
+
+  .note ul {
+    margin: 0;
+    padding-left: 22px;
+  }
+
+  .note p { margin: 0; }
+
+  .note:nth-child(1) { background: var(--sticky-yellow); transform: rotate(-3deg); }
+  .note:nth-child(2) { background: var(--sticky-pink); transform: rotate(2deg); }
+  .note:nth-child(3) { background: var(--sticky-blue); transform: rotate(-1.5deg); }
+  .note:nth-child(4) { background: var(--sticky-green); transform: rotate(2.5deg); }
+  .note:nth-child(5) { background: var(--sticky-pink); transform: rotate(-2deg); }
+  .note:nth-child(6) { background: var(--sticky-yellow); transform: rotate(1.5deg); }
+
+  .tape {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-4deg);
+    width: 70px;
+    height: 26px;
+    background: var(--tape);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  /* ---------- PINNED PHOTO / QUOTE STRIP ---------- */
+  .strip {
+    margin-top: 60px;
+    padding: 30px 26px;
+    background: var(--paper-dark);
+    border: 2px dashed var(--pencil);
+    position: relative;
+    transform: rotate(-0.6deg);
+  }
+
+  .strip h2 {
+    font-family: 'Caveat', cursive;
+    font-size: 2.2rem;
+    color: var(--marker-blue);
+    margin-top: 0;
+  }
+
+  .scrawl {
+    font-family: 'Caveat', cursive;
+    font-size: 1.6rem;
+    color: var(--ink);
+  }
+
+  /* ---------- MARGIN DOODLES ---------- */
+  .margin-note {
+    font-family: 'Caveat', cursive;
+    color: var(--marker-red);
+    font-size: 1.4rem;
+    text-align: right;
+    transform: rotate(-3deg);
+    margin: 8px 30px 0 0;
+    opacity: 0.85;
+  }
+
+  /* ---------- TODO LIST ---------- */
+  .todo {
+    margin-top: 50px;
+    background: #fff;
+    border: 1px solid #ddd4b8;
+    padding: 24px 26px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.06);
+    transform: rotate(0.8deg);
+  }
+
+  .todo h2 {
+    font-family: 'Caveat', cursive;
+    font-size: 2rem;
+    color: var(--marker-red);
+    margin-top: 0;
+  }
+
+  .todo ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .todo li {
+    padding: 6px 0;
+    font-family: 'Kalam', cursive;
+    font-size: 1.15rem;
+  }
+
+  .todo li.done {
+    text-decoration: line-through;
+    color: #999;
+  }
+
+  .checkbox {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--ink);
+    margin-right: 10px;
+    vertical-align: middle;
+    border-radius: 2px;
+  }
+
+  .todo li.done .checkbox {
+    background: var(--marker-blue);
+    border-color: var(--marker-blue);
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    margin-top: 70px;
+    text-align: center;
+    font-family: 'Caveat', cursive;
+    font-size: 1.4rem;
+    color: var(--pencil);
+    opacity: 0.8;
+  }
+
+  footer .signature {
+    font-size: 2.4rem;
+    color: var(--marker-blue);
+    margin-top: 6px;
+    transform: rotate(-2deg);
+    display: inline-block;
+  }
+
+  /* ---------- FOCUS / A11Y ---------- */
+  a { color: var(--marker-blue); }
+  :focus-visible {
+    outline: 3px dashed var(--marker-red);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .note { transition: none; }
+  }
+
+  @media (max-width: 600px) {
+    body { font-size: 17px; }
+    .corkboard { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="board">
+
+  <section class="hero">
+    <h1>hii, it's me 👋</h1>
+    <p class="sub">— just a random corner of the internet i'm scribbling on —</p>
+  </section>
+
+  <p class="margin-note">(edit all this, it's just placeholder nonsense lol)</p>
+
+  <section class="corkboard">
+
+    <div class="note">
+      <div class="tape"></div>
+      <h2>who i am</h2>
+      <p>23-ish, professional overthinker, part-time plant killer. probably drinking coffee right now. i like making things and then forgetting to finish them.</p>
+    </div>
+
+    <div class="note">
+      <div class="tape"></div>
+      <h2>things i like</h2>
+      <ul>
+        <li>rainy days + hoodies</li>
+        <li>the smell of old books</li>
+        <li>3am playlist rabbit holes</li>
+        <li>doodling in the margins</li>
+      </ul>
+    </div>
+
+    <div class="note">
+      <div class="tape"></div>
+      <h2>random facts</h2>
+      <ul>
+        <li>i can't whistle</li>
+        <li>i own too many notebooks i never write in</li>
+        <li>my search history is 90% "how to ___"</li>
+      </ul>
+    </div>
+
+    <div class="note">
+      <div class="tape"></div>
+      <h2>currently</h2>
+      <p>🎧 replaying the same 5 songs<br>
+      📖 reading something i'll never finish<br>
+      🛠️ building random stuff like this page</p>
+    </div>
+
+    <div class="note">
+      <div class="tape"></div>
+      <h2>find me</h2>
+      <p>somewhere on the internet<br>
+      probably lurking, rarely posting<br>
+      <a href="#">@yourhandle</a></p>
+    </div>
+
+    <div class="note">
+      <div class="tape"></div>
+      <h2>fave quote</h2>
+      <p>"idk i just thought this sounded cool" — me, probably</p>
+    </div>
+
+  </section>
+
+  <section class="strip">
+    <h2>a scribble for later</h2>
+    <p class="scrawl">note to self: finish that project you started three weeks ago. also drink water.</p>
+  </section>
+
+  <section class="todo">
+    <h2>today's very serious to-do list</h2>
+    <ul>
+      <li class="done"><span class="checkbox"></span>wake up</li>
+      <li class="done"><span class="checkbox"></span>make this webpage</li>
+      <li><span class="checkbox"></span>actually put real info here</li>
+      <li><span class="checkbox"></span>touch grass</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>thanks for stopping by, whoever you are</p>
+    <span class="signature">— see ya ✌️</span>
+  </footer>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>stock analysis — scribbles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Patrick+Hand&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root {
+    --paper: #f4ecd8;
+    --paper-dark: #e9dfc4;
+    --ink: #2b2b3d;
+    --pencil: #55536b;
+    --tape: #f0e6a8cc;
+    --sticky-pink: #f3c9d4;
+    --sticky-blue: #c3dce8;
+    --sticky-yellow: #f6e6a3;
+    --sticky-green: #cfe1c4;
+    --marker-red: #c2564f;
+    --marker-blue: #3a5a8c;
+    --marker-green: #4f7a52;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(0,0,0,0.03) 0, transparent 40%),
+      radial-gradient(circle at 80% 60%, rgba(0,0,0,0.03) 0, transparent 40%),
+      var(--paper);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: 'Patrick Hand', cursive;
+    font-size: 18px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  .board {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero {
+    padding: 40px 20px 10px;
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-family: 'Caveat', cursive;
+    font-weight: 700;
+    font-size: clamp(2.6rem, 8vw, 4.6rem);
+    margin: 0;
+    color: var(--marker-blue);
+    transform: rotate(-2deg);
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.05);
+  }
+
+  .hero .sub {
+    font-family: 'Kalam', cursive;
+    font-size: 1.2rem;
+    color: var(--pencil);
+    margin-top: 6px;
+  }
+
+  .margin-note {
+    font-family: 'Caveat', cursive;
+    color: var(--marker-red);
+    font-size: 1.3rem;
+    text-align: right;
+    transform: rotate(-3deg);
+    margin: 4px 30px 0 0;
+    opacity: 0.85;
+  }
+
+  /* ---------- COMPANY HEADER ---------- */
+  .company {
+    margin-top: 28px;
+    padding: 22px 26px;
+    background: var(--paper-dark);
+    border: 2px dashed var(--pencil);
+    transform: rotate(-0.3deg);
+    text-align: center;
+  }
+
+  .company .name {
+    font-family: 'Caveat', cursive;
+    font-size: 2.2rem;
+    color: var(--marker-blue);
+    margin: 0;
+  }
+
+  .company .symbol {
+    font-family: 'Kalam', cursive;
+    color: var(--pencil);
+    font-size: 1.1rem;
+  }
+
+  .company .price {
+    font-family: 'Caveat', cursive;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 6px;
+  }
+
+  .company .price .change {
+    font-size: 1.4rem;
+    margin-left: 10px;
+  }
+
+  .change.up { color: var(--marker-green); }
+  .change.down { color: var(--marker-red); }
+
+  /* ---------- STATS GRID ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 18px;
+    margin-top: 30px;
+  }
+
+  .stat {
+    padding: 14px 16px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+    font-family: 'Kalam', cursive;
+    text-align: center;
+  }
+
+  .stat:nth-child(6n+1) { background: var(--sticky-yellow); transform: rotate(-2deg); }
+  .stat:nth-child(6n+2) { background: var(--sticky-pink); transform: rotate(1.5deg); }
+  .stat:nth-child(6n+3) { background: var(--sticky-green); transform: rotate(-1.5deg); }
+  .stat:nth-child(6n+4) { background: var(--sticky-blue); transform: rotate(2deg); }
+  .stat:nth-child(6n+5) { background: var(--sticky-pink); transform: rotate(-1.8deg); }
+  .stat:nth-child(6n+6) { background: var(--sticky-yellow); transform: rotate(1.2deg); }
+
+  .stat .label {
+    font-size: 0.85rem;
+    color: var(--pencil);
+  }
+
+  .stat .value {
+    font-family: 'Caveat', cursive;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--marker-blue);
+  }
+
+  /* ---------- CHART NOTES ---------- */
+  .chart-note {
+    margin-top: 40px;
+    padding: 26px 24px 16px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+    position: relative;
+  }
+
+  .chart-note.blue { background: var(--sticky-blue); transform: rotate(-0.5deg); }
+  .chart-note.green { background: var(--sticky-green); transform: rotate(0.5deg); }
+
+  .chart-note .tape {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-4deg);
+    width: 80px;
+    height: 26px;
+    background: var(--tape);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .chart-note h2 {
+    margin: 0 0 4px;
+    font-family: 'Caveat', cursive;
+    font-size: 1.9rem;
+    color: var(--marker-red);
+    text-align: center;
+  }
+
+  .chart-note .meta {
+    text-align: center;
+    font-family: 'Kalam', cursive;
+    font-size: 1rem;
+    color: var(--pencil);
+    margin-bottom: 14px;
+  }
+
+  .chart-wrap {
+    background: #fffdf6;
+    border: 1px solid #ddd4b8;
+    border-radius: 4px;
+    padding: 16px;
+  }
+
+  /* ---------- PREDICTION NOTE ---------- */
+  .prediction {
+    margin-top: 40px;
+    padding: 24px 26px;
+    background: #fffdf6;
+    border: 1px solid #ddd4b8;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.06);
+    transform: rotate(0.5deg);
+    text-align: center;
+  }
+
+  .prediction h2 {
+    font-family: 'Caveat', cursive;
+    font-size: 1.9rem;
+    color: var(--marker-red);
+    margin-top: 0;
+  }
+
+  .prediction .big {
+    font-family: 'Caveat', cursive;
+    font-size: 2.4rem;
+    color: var(--marker-blue);
+    font-weight: 700;
+  }
+
+  .prediction .mae {
+    font-family: 'Kalam', cursive;
+    color: var(--pencil);
+    font-size: 1rem;
+    margin-top: 6px;
+  }
+
+  /* ---------- DATA-IN STRIP ---------- */
+  .strip {
+    margin-top: 50px;
+    padding: 24px 26px;
+    background: var(--paper-dark);
+    border: 2px dashed var(--pencil);
+    transform: rotate(-0.4deg);
+  }
+
+  .strip h2 {
+    font-family: 'Caveat', cursive;
+    font-size: 1.8rem;
+    color: var(--marker-blue);
+    margin-top: 0;
+  }
+
+  .scrawl {
+    font-family: 'Caveat', cursive;
+    font-size: 1.3rem;
+  }
+
+  footer {
+    margin-top: 50px;
+    text-align: center;
+    font-family: 'Caveat', cursive;
+    font-size: 1.3rem;
+    color: var(--pencil);
+    opacity: 0.8;
+  }
+
+  footer a { color: var(--marker-blue); }
+
+  :focus-visible {
+    outline: 3px dashed var(--marker-red);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="board">
+
+  <section class="hero">
+    <h1>stock scribbles 📈</h1>
+    <p class="sub">— info, price history, and a (very rough) next-day guess —</p>
+  </section>
+
+  <p class="margin-note">(placeholder data — paste your JSON export below)</p>
+
+  <section class="company">
+    <p class="name" id="companyName">Apple Inc.</p>
+    <p class="symbol" id="companySymbol">AAPL</p>
+    <p class="price">
+      <span id="currentPrice">$303.42</span>
+      <span class="change" id="priceChange">—</span>
+    </p>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="label">전일 종가</div><div class="value" id="statPrevClose">—</div></div>
+    <div class="stat"><div class="label">최고가</div><div class="value" id="statHigh">—</div></div>
+    <div class="stat"><div class="label">최저가</div><div class="value" id="statLow">—</div></div>
+    <div class="stat"><div class="label">거래량</div><div class="value" id="statVolume">—</div></div>
+    <div class="stat"><div class="label">시가총액</div><div class="value" id="statMarketCap">—</div></div>
+    <div class="stat"><div class="label">PER</div><div class="value" id="statPER">—</div></div>
+    <div class="stat"><div class="label">52주 최고</div><div class="value" id="stat52High">—</div></div>
+    <div class="stat"><div class="label">52주 최저</div><div class="value" id="stat52Low">—</div></div>
+  </section>
+
+  <section class="chart-note blue">
+    <div class="tape"></div>
+    <h2>close price history</h2>
+    <p class="meta" id="priceChartMeta">placeholder data · paste your real export to update</p>
+    <div class="chart-wrap">
+      <canvas id="priceChart" height="110"></canvas>
+    </div>
+  </section>
+
+  <section class="prediction">
+    <h2>next-day prediction (linear regression)</h2>
+    <p class="big"><span id="predictedNext">—</span></p>
+    <p class="mae">mean absolute error on test set: <span id="maeValue">—</span></p>
+  </section>
+
+  <section class="chart-note green">
+    <div class="tape"></div>
+    <h2>actual vs predicted (test set)</h2>
+    <p class="meta">last portion of the data, held out from training</p>
+    <div class="chart-wrap">
+      <canvas id="predChart" height="110"></canvas>
+    </div>
+  </section>
+
+  <section class="strip">
+    <h2>how to plug in real data</h2>
+    <p class="scrawl">run your python code, add the export block from earlier, copy the single printed JSON line, and paste it as the value of <code>rawData</code> near the bottom of this file. everything above — stats, both charts, the prediction — redraws itself from that one object.</p>
+  </section>
+
+  <footer>
+    <a href="index.html">← back home</a>
+  </footer>
+
+</div>
+
+<script>
+  // ---- PASTE YOUR EXPORTED JSON HERE ----
+  // Replace the object below with the single line your Python export prints,
+  // e.g.:  const rawData = {"name": "Apple Inc.", "symbol": "AAPL", ...};
+  const rawData = {
+    "name": "Apple Inc.",
+    "symbol": "AAPL",
+    "currentPrice": 303.42,
+    "previousClose": 308.91,
+    "dayHigh": 311.8,
+    "dayLow": 302.56,
+    "volume": 71988041,
+    "marketCap": 4456437514240,
+    "trailingPE": 34.84,
+    "fiftyTwoWeekHigh": 344.57,
+    "fiftyTwoWeekLow": 201.68,
+    "dates": [
+      "2026-06-01","2026-06-08","2026-06-15","2026-06-22","2026-06-29",
+      "2026-07-06","2026-07-13","2026-07-20","2026-07-27","2026-08-03"
+    ],
+    "closes": [268.3, 271.5, 265.9, 274.2, 278.6, 282.1, 279.8, 291.4, 296.7, 303.42],
+    "predictedNext": 305.1,
+    "mae": 3.18
+  };
+
+  function inkColor(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function fmtNum(n) {
+    if (n === null || n === undefined) return '—';
+    return Number(n).toLocaleString();
+  }
+
+  function fmtMoney(n) {
+    if (n === null || n === undefined) return '—';
+    return '$' + Number(n).toFixed(2);
+  }
+
+  function fillCompanyInfo(d) {
+    document.getElementById('companyName').textContent = d.name || '—';
+    document.getElementById('companySymbol').textContent = d.symbol || '—';
+    document.getElementById('currentPrice').textContent = fmtMoney(d.currentPrice);
+
+    const changeEl = document.getElementById('priceChange');
+    if (d.currentPrice != null && d.previousClose) {
+      const diff = d.currentPrice - d.previousClose;
+      const pct = (diff / d.previousClose) * 100;
+      changeEl.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(2) + ' (' + pct.toFixed(2) + '%)';
+      changeEl.className = 'change ' + (diff >= 0 ? 'up' : 'down');
+    }
+
+    document.getElementById('statPrevClose').textContent = fmtMoney(d.previousClose);
+    document.getElementById('statHigh').textContent = fmtMoney(d.dayHigh);
+    document.getElementById('statLow').textContent = fmtMoney(d.dayLow);
+    document.getElementById('statVolume').textContent = fmtNum(d.volume);
+    document.getElementById('statMarketCap').textContent = d.marketCap ? (d.marketCap / 1e9).toFixed(1) + 'B' : '—';
+    document.getElementById('statPER').textContent = d.trailingPE != null ? d.trailingPE.toFixed(2) : '—';
+    document.getElementById('stat52High').textContent = fmtMoney(d.fiftyTwoWeekHigh);
+    document.getElementById('stat52Low').textContent = fmtMoney(d.fiftyTwoWeekLow);
+  }
+
+  function drawPriceChart(dates, closes, label) {
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: dates,
+        datasets: [{
+          label: label + ' Close',
+          data: closes,
+          borderColor: inkColor('--marker-blue'),
+          backgroundColor: 'rgba(58, 90, 140, 0.12)',
+          borderWidth: 3,
+          pointRadius: 0,
+          pointHoverRadius: 5,
+          tension: 0.25,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: '#2b2b3d', titleFont: { family: 'Kalam' }, bodyFont: { family: 'Kalam' } }
+        },
+        scales: {
+          x: { ticks: { font: { family: 'Patrick Hand' }, maxTicksLimit: 8 }, grid: { display: false } },
+          y: { ticks: { font: { family: 'Patrick Hand' } }, grid: { color: 'rgba(0,0,0,0.06)' } }
+        }
+      }
+    });
+  }
+
+  function drawPredictionChart(dates, closes, predictedNext) {
+    // Build a small "actual vs predicted" style chart using the tail of
+    // the close-price series, appending the predicted next point as a
+    // separate dashed series so it's visually distinct.
+    const tailCount = Math.min(20, closes.length);
+    const tailDates = dates.slice(-tailCount);
+    const tailCloses = closes.slice(-tailCount);
+
+    const predictedSeries = new Array(tailCloses.length - 1).fill(null);
+    predictedSeries.push(tailCloses[tailCloses.length - 1]);
+    predictedSeries.push(predictedNext);
+
+    const extendedDates = tailDates.concat(['next']);
+    const actualSeries = tailCloses.concat([null]);
+
+    const ctx = document.getElementById('predChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: extendedDates,
+        datasets: [
+          {
+            label: 'Actual',
+            data: actualSeries,
+            borderColor: inkColor('--marker-blue'),
+            backgroundColor: 'transparent',
+            borderWidth: 3,
+            pointRadius: 2,
+            tension: 0.2
+          },
+          {
+            label: 'Predicted',
+            data: predictedSeries,
+            borderColor: inkColor('--marker-red'),
+            backgroundColor: 'transparent',
+            borderWidth: 3,
+            borderDash: [6, 4],
+            pointRadius: 3,
+            tension: 0.2
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { font: { family: 'Kalam' } } },
+          tooltip: { backgroundColor: '#2b2b3d', titleFont: { family: 'Kalam' }, bodyFont: { family: 'Kalam' } }
+        },
+        scales: {
+          x: { ticks: { font: { family: 'Patrick Hand' }, maxTicksLimit: 8 }, grid: { display: false } },
+          y: { ticks: { font: { family: 'Patrick Hand' } }, grid: { color: 'rgba(0,0,0,0.06)' } }
+        }
+      }
+    });
+  }
+
+  function render(d) {
+    fillCompanyInfo(d);
+    drawPriceChart(d.dates, d.closes, d.symbol || 'Stock');
+    document.getElementById('predictedNext').textContent = fmtMoney(d.predictedNext);
+    document.getElementById('maeValue').textContent = d.mae != null ? d.mae.toFixed(2) : '—';
+    drawPredictionChart(d.dates, d.closes, d.predictedNext);
+  }
+
+  render(rawData);
+</script>
+
+</body>
+</html>
